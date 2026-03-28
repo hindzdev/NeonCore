@@ -1,0 +1,2235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>NeonCore Innovations – Hologram OS Console</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+/* =========================================================
+   ROOT THEME
+   ========================================================= */
+:root {
+    --bg-main: #02040a;
+    --bg-panel: #050814;
+    --bg-soft: #0b1020;
+    --neon-green: #00ff7b;
+    --neon-yellow: #ffe600;
+    --neon-cyan: #00e5ff;
+    --neon-pink: #ff4bff;
+    --text-main: #f9fafb;
+    --text-muted: #9ca3af;
+    --border-soft: #1f2937;
+    --danger: #ff4b4b;
+    --radius-lg: 18px;
+    --radius-md: 12px;
+    --radius-sm: 7px;
+    --shadow-neon: 0 0 26px rgba(0,255,123,0.55);
+    --font-main: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --transition-fast: 0.16s ease-out;
+    --transition-med: 0.25s ease-out;
+}
+
+/* Global reset */
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: var(--font-main);
+    background:
+        radial-gradient(circle at top, #111827 0, #020617 40%, #000000 100%);
+    color: var(--text-main);
+    overflow-x: hidden;
+}
+
+/* =========================================================
+   AUTH OVERLAY
+   ========================================================= */
+.auth-overlay {
+    position: fixed;
+    inset: 0;
+    background:
+        radial-gradient(circle at 10% 0%, rgba(0,255,123,0.35), transparent 55%),
+        radial-gradient(circle at 90% 100%, rgba(255,230,0,0.35), transparent 55%),
+        rgba(0,0,0,0.96);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 50;
+}
+
+.auth-card {
+    width: 380px;
+    max-width: 94vw;
+    background: rgba(5,8,20,0.98);
+    border-radius: 22px;
+    border: 1px solid rgba(0,255,123,0.7);
+    box-shadow: 0 0 40px rgba(0,255,123,0.8);
+    padding: 22px 22px 18px;
+    font-size: 13px;
+    position: relative;
+    overflow: hidden;
+}
+
+.auth-card::before {
+    content: "";
+    position: absolute;
+    inset: -40%;
+    background:
+        repeating-linear-gradient(
+            to bottom,
+            rgba(0,255,123,0.12),
+            rgba(0,255,123,0.12) 1px,
+            transparent 1px,
+            transparent 3px
+        );
+    opacity: 0.25;
+    mix-blend-mode: screen;
+    pointer-events: none;
+}
+
+.auth-title {
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 4px;
+}
+
+.auth-subtitle {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-bottom: 12px;
+}
+
+.auth-toggle {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 8px;
+}
+
+.auth-toggle button {
+    background: none;
+    border: none;
+    color: var(--neon-green);
+    cursor: pointer;
+    font-size: 11px;
+    padding: 0;
+}
+
+/* =========================================================
+   APP LAYOUT
+   ========================================================= */
+.app-shell {
+    display: grid;
+    grid-template-columns: 70px minmax(0, 1fr);
+    min-height: 100vh;
+}
+
+/* =========================================================
+   SLIM HOLOGRAM SIDEBAR
+   ========================================================= */
+.sidebar {
+    background:
+        radial-gradient(circle at 0 0, rgba(0,255,123,0.35), transparent 55%),
+        radial-gradient(circle at 100% 100%, rgba(255,230,0,0.25), transparent 55%),
+        #020617;
+    border-right: 1px solid var(--border-soft);
+    padding: 10px 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow: hidden;
+}
+
+/* Hologram scanline overlay */
+.sidebar::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+        repeating-linear-gradient(
+            to bottom,
+            rgba(0,255,123,0.18),
+            rgba(0,255,123,0.18) 1px,
+            transparent 1px,
+            transparent 3px
+        );
+    mix-blend-mode: screen;
+    opacity: 0.35;
+    pointer-events: none;
+    animation: scanlines 3s linear infinite;
+}
+
+@keyframes scanlines {
+    0% { transform: translateY(0); }
+    100% { transform: translateY(4px); }
+}
+
+/* Brand cube */
+.brand-cube {
+    width: 46px;
+    height: 46px;
+    margin: 0 auto;
+    border-radius: 16px;
+    background:
+        radial-gradient(circle at 20% 20%, var(--neon-green), transparent 55%),
+        radial-gradient(circle at 80% 80%, var(--neon-yellow), transparent 55%),
+        #020617;
+    box-shadow: 0 0 26px rgba(0,255,123,0.9);
+    position: relative;
+    overflow: hidden;
+}
+
+.brand-cube::before {
+    content: "NC";
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 800;
+    color: #020617;
+    letter-spacing: 0.18em;
+}
+
+.brand-cube::after {
+    content: "";
+    position: absolute;
+    inset: -40%;
+    background:
+        linear-gradient(120deg, transparent 0, rgba(255,255,255,0.7) 40%, transparent 60%);
+    opacity: 0;
+    transform: translateX(-60%);
+    animation: cubeSweep 4s linear infinite;
+}
+
+@keyframes cubeSweep {
+    0% { opacity: 0; transform: translateX(-60%); }
+    40% { opacity: 0; }
+    50% { opacity: 0.9; transform: translateX(40%); }
+    60% { opacity: 0; transform: translateX(80%); }
+    100% { opacity: 0; transform: translateX(80%); }
+}
+
+/* Sidebar sections */
+.sidebar-section-label {
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    color: var(--text-muted);
+    text-align: center;
+    margin-top: 6px;
+}
+
+/* =========================================================
+   GLITCH HOLOGRAM NAV BUTTONS
+   ========================================================= */
+.nav-vertical {
+    list-style: none;
+    padding: 0;
+    margin: 4px 0 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.nav-holo-btn {
+    position: relative;
+    width: 100%;
+    height: 46px;
+    border-radius: 14px;
+    border: 1px solid rgba(0,255,123,0.7);
+    background: radial-gradient(circle at 0 0, rgba(0,255,123,0.25), transparent 55%);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--neon-green);
+    font-size: 18px;
+    text-shadow: 0 0 8px rgba(0,255,123,0.9);
+    overflow: hidden;
+    box-shadow: 0 0 18px rgba(0,255,123,0.7);
+    transition: transform var(--transition-fast), box-shadow var(--transition-fast), border var(--transition-fast);
+}
+
+/* Always-on glitch layers */
+.nav-holo-btn::before,
+.nav-holo-btn::after {
+    content: "";
+    position: absolute;
+    inset: -20%;
+    background:
+        linear-gradient(120deg, rgba(0,255,123,0.4), transparent 60%),
+        repeating-linear-gradient(
+            to bottom,
+            rgba(0,255,123,0.4),
+            rgba(0,255,123,0.4) 1px,
+            transparent 1px,
+            transparent 3px
+        );
+    mix-blend-mode: screen;
+    opacity: 0.0;
+    pointer-events: none;
+}
+
+.nav-holo-btn::before {
+    animation: holoGlitchA 1.4s infinite;
+}
+
+.nav-holo-btn::after {
+    animation: holoGlitchB 1.8s infinite;
+}
+
+/* Extra text glitch layer */
+.nav-holo-label {
+    position: absolute;
+    bottom: 3px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    color: rgba(255,255,255,0.7);
+    opacity: 0.7;
+    pointer-events: none;
+}
+
+/* Icon wrapper */
+.nav-holo-icon {
+    position: relative;
+    z-index: 2;
+}
+
+/* Active state */
+.nav-holo-btn.active {
+    border-color: var(--neon-yellow);
+    box-shadow: 0 0 26px rgba(255,230,0,0.9);
+    transform: translateY(-1px) scale(1.02);
+}
+
+/* Hover intensifies glitch */
+.nav-holo-btn:hover {
+    transform: translateY(-2px) scale(1.04);
+    box-shadow: 0 0 30px rgba(0,255,123,1);
+}
+
+/* Glitch keyframes */
+@keyframes holoGlitchA {
+    0% { opacity: 0.0; transform: translate(0,0); }
+    10% { opacity: 0.7; transform: translate(-1px,1px); }
+    20% { opacity: 0.2; transform: translate(1px,-1px); }
+    30% { opacity: 0.8; transform: translate(-2px,0); }
+    40% { opacity: 0.1; transform: translate(0,2px); }
+    50% { opacity: 0.9; transform: translate(2px,-2px); }
+    60% { opacity: 0.3; transform: translate(-1px,1px); }
+    70% { opacity: 0.6; transform: translate(1px,0); }
+    80% { opacity: 0.2; transform: translate(0,-1px); }
+    90% { opacity: 0.7; transform: translate(-2px,2px); }
+    100% { opacity: 0.0; transform: translate(0,0); }
+}
+
+@keyframes holoGlitchB {
+    0% { opacity: 0.0; clip-path: inset(0 0 100% 0); }
+    15% { opacity: 0.8; clip-path: inset(10% 0 70% 0); }
+    30% { opacity: 0.3; clip-path: inset(40% 0 40% 0); }
+    45% { opacity: 0.9; clip-path: inset(60% 0 20% 0); }
+    60% { opacity: 0.2; clip-path: inset(20% 0 60% 0); }
+    75% { opacity: 0.7; clip-path: inset(0 0 80% 0); }
+    90% { opacity: 0.4; clip-path: inset(50% 0 30% 0); }
+    100% { opacity: 0.0; clip-path: inset(0 0 100% 0); }
+}
+
+/* Sidebar footer mini info */
+.sidebar-footer {
+    margin-top: auto;
+    font-size: 9px;
+    color: var(--text-muted);
+    text-align: center;
+    padding-top: 6px;
+    border-top: 1px solid rgba(15,23,42,0.9);
+}
+
+/* =========================================================
+   MAIN AREA
+   ========================================================= */
+.main {
+    padding: 16px 20px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+/* Topbar */
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+
+.topbar-title {
+    font-size: 20px;
+    font-weight: 600;
+}
+
+.topbar-subtitle {
+    font-size: 11px;
+    color: var(--text-muted);
+}
+
+.topbar-actions {
+    display: flex;
+    gap: 8px;
+}
+
+/* Buttons */
+.btn {
+    border-radius: 999px;
+    border: 1px solid var(--border-soft);
+    background: rgba(15,23,42,0.96);
+    color: var(--text-main);
+    padding: 7px 14px;
+    font-size: 11px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: background var(--transition-fast), border var(--transition-fast), transform var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, var(--neon-green), var(--neon-yellow));
+    color: #020617;
+    border-color: rgba(0,0,0,0.7);
+    box-shadow: 0 0 18px rgba(0,255,123,0.7);
+}
+
+.btn-danger {
+    background: linear-gradient(135deg, #ff4b4b, #ffb347);
+    color: #020617;
+    border-color: rgba(0,0,0,0.7);
+}
+
+.btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 0 16px rgba(0,0,0,0.7);
+}
+
+/* Content grid */
+.content {
+    display: grid;
+    grid-template-columns: minmax(0, 2.1fr) minmax(0, 1.2fr);
+    gap: 14px;
+}
+
+/* Panels */
+.panel {
+    background:
+        radial-gradient(circle at top left, rgba(0,255,123,0.16), transparent 55%),
+        radial-gradient(circle at bottom right, rgba(255,230,0,0.12), transparent 55%),
+        rgba(5,8,20,0.98);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border-soft);
+    padding: 14px 16px;
+    box-shadow: 0 0 26px rgba(0,0,0,0.8);
+    position: relative;
+    overflow: hidden;
+}
+
+/* Panel scanlines */
+.panel::before {
+    content: "";
+    position: absolute;
+    inset: -40%;
+    background:
+        repeating-linear-gradient(
+            to bottom,
+            rgba(0,255,123,0.08),
+            rgba(0,255,123,0.08) 1px,
+            transparent 1px,
+            transparent 3px
+        );
+    opacity: 0.18;
+    mix-blend-mode: screen;
+    pointer-events: none;
+}
+
+/* Panel header */
+.panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    position: relative;
+    z-index: 1;
+}
+
+.panel-title {
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.panel-subtitle {
+    font-size: 11px;
+    color: var(--text-muted);
+}
+
+/* Pages */
+.page { display: none; position: relative; z-index: 1; }
+.page.active { display: block; }
+
+/* Hero */
+.hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    gap: 14px;
+    align-items: center;
+}
+
+.hero-title {
+    font-size: 24px;
+    font-weight: 700;
+    margin-bottom: 4px;
+}
+
+.hero-highlight { color: var(--neon-green); }
+
+.hero-text {
+    font-size: 12px;
+    color: var(--text-muted);
+    max-width: 520px;
+}
+
+.hero-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+}
+
+.badge {
+    font-size: 10px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    border: 1px solid rgba(148,163,184,0.7);
+    background: rgba(15,23,42,0.95);
+    color: var(--text-muted);
+}
+
+.badge.neon {
+    border-color: rgba(0,255,123,0.9);
+    color: var(--neon-green);
+}
+
+/* Hero visual */
+.hero-visual {
+    position: relative;
+    height: 190px;
+    border-radius: var(--radius-lg);
+    background:
+        radial-gradient(circle at 20% 0%, rgba(0,255,123,0.4), transparent 55%),
+        radial-gradient(circle at 80% 100%, rgba(255,230,0,0.4), transparent 55%),
+        radial-gradient(circle at 50% 50%, rgba(0,0,0,0.9), rgba(5,8,20,1));
+    overflow: hidden;
+    border: 1px solid rgba(0,255,123,0.6);
+    box-shadow: 0 0 30px rgba(0,255,123,0.7);
+}
+
+.hero-orbit {
+    position: absolute;
+    inset: 18px;
+    border-radius: 999px;
+    border: 1px dashed rgba(148,163,184,0.5);
+}
+
+.hero-node {
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    border-radius: 999px;
+    background: var(--neon-green);
+    box-shadow: 0 0 16px rgba(0,255,123,0.9);
+}
+
+.hero-node:nth-child(1) { top: 18px; left: 40%; }
+.hero-node:nth-child(2) { bottom: 22px; right: 18%; background: var(--neon-yellow); box-shadow: 0 0 16px rgba(255,230,0,0.9); }
+.hero-node:nth-child(3) { bottom: 30px; left: 18%; background: var(--neon-cyan); box-shadow: 0 0 16px rgba(0,229,255,0.9); }
+
+.hero-center {
+    position: absolute;
+    inset: 40px;
+    border-radius: 24px;
+    background:
+        radial-gradient(circle at 50% 0%, rgba(0,255,123,0.4), transparent 55%),
+        radial-gradient(circle at 50% 100%, rgba(0,0,0,0.9), rgba(5,8,20,1));
+    border: 1px solid rgba(0,255,123,0.6);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    font-size: 11px;
+    text-align: center;
+    padding: 10px;
+}
+
+/* Services grid */
+.services-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 8px;
+    margin-top: 6px;
+}
+
+.service-card {
+    background: rgba(5,8,20,0.98);
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-soft);
+    padding: 9px;
+    font-size: 11px;
+    position: relative;
+    overflow: hidden;
+}
+
+.service-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(0,255,123,0.16), transparent 60%);
+    opacity: 0;
+    transition: opacity var(--transition-med);
+}
+
+.service-card:hover::before { opacity: 1; }
+
+.service-title {
+    font-weight: 600;
+    margin-bottom: 3px;
+}
+
+.service-tagline {
+    font-size: 11px;
+    color: var(--text-muted);
+}
+
+/* Values list */
+.values-list {
+    margin-top: 8px;
+    font-size: 11px;
+    color: var(--text-muted);
+}
+
+/* Metrics */
+.metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 8px;
+    margin-top: 6px;
+}
+
+.metric-card {
+    background: rgba(5,8,20,0.98);
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-soft);
+    padding: 9px;
+    font-size: 11px;
+}
+
+.metric-label {
+    color: var(--text-muted);
+    margin-bottom: 3px;
+}
+
+.metric-value {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--neon-green);
+}
+
+/* Tables */
+.table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 6px;
+    font-size: 11px;
+}
+
+.table th,
+.table td {
+    border-bottom: 1px solid var(--border-soft);
+    padding: 5px 4px;
+    text-align: left;
+}
+
+.table th {
+    font-size: 10px;
+    color: var(--text-muted);
+}
+
+/* Forms */
+.form-group {
+    margin-bottom: 8px;
+}
+
+label {
+    display: block;
+    font-size: 10px;
+    margin-bottom: 3px;
+    color: var(--text-muted);
+}
+
+input[type="text"],
+input[type="password"],
+input[type="email"],
+textarea,
+select {
+    width: 100%;
+    padding: 7px 8px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-soft);
+    background: rgba(5,8,20,0.98);
+    color: var(--text-main);
+    font-size: 11px;
+    outline: none;
+    transition: border var(--transition-fast), box-shadow var(--transition-fast), background var(--transition-fast);
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+    border-color: rgba(0,255,123,0.8);
+    box-shadow: 0 0 12px rgba(0,255,123,0.5);
+    background: rgba(5,8,20,1);
+}
+
+textarea {
+    resize: vertical;
+    min-height: 70px;
+}
+
+/* Status */
+.status {
+    font-size: 10px;
+    margin-top: 3px;
+}
+
+.status.ok { color: var(--neon-green); }
+.status.error { color: var(--danger); }
+
+/* Notes / right panel */
+.notes-area {
+    font-size: 11px;
+}
+
+/* File upload */
+.file-upload-box {
+    border-radius: var(--radius-md);
+    border: 1px dashed rgba(148,163,184,0.8);
+    padding: 10px;
+    background: rgba(5,8,20,0.98);
+    text-align: center;
+    font-size: 11px;
+    color: var(--text-muted);
+}
+
+.file-list {
+    list-style: none;
+    padding: 0;
+    margin: 6px 0 0;
+    font-size: 11px;
+}
+
+.file-list li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 5px 7px;
+    border-radius: var(--radius-sm);
+    background: rgba(5,8,20,0.98);
+    border: 1px solid var(--border-soft);
+    margin-bottom: 3px;
+}
+
+/* Contact grid */
+.contact-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: 10px;
+}
+
+.contact-card {
+    background: rgba(5,8,20,0.98);
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-soft);
+    padding: 9px;
+    font-size: 11px;
+}
+
+.contact-item { margin-bottom: 5px; }
+.contact-label { font-size: 10px; color: var(--text-muted); }
+
+/* Chat */
+.chat-window {
+    background: rgba(5,8,20,0.98);
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-soft);
+    padding: 8px;
+    height: 170px;
+    overflow-y: auto;
+    font-size: 11px;
+}
+
+.chat-message {
+    margin-bottom: 6px;
+}
+
+.chat-message.me { color: var(--neon-green); }
+.chat-message.system { color: var(--neon-yellow); }
+
+/* Tasks */
+.task-list {
+    list-style: none;
+    padding: 0;
+    margin: 6px 0 0;
+    font-size: 11px;
+}
+
+.task-list li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 4px 6px;
+    border-radius: var(--radius-sm);
+    background: rgba(5,8,20,0.98);
+    border: 1px solid var(--border-soft);
+    margin-bottom: 3px;
+}
+
+.task-list li.done {
+    opacity: 0.6;
+    text-decoration: line-through;
+}
+
+/* Achievements */
+.achievements-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 8px;
+    margin-top: 6px;
+}
+
+.achievement-card {
+    background: rgba(5,8,20,0.98);
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-soft);
+    padding: 8px;
+    font-size: 11px;
+    position: relative;
+}
+
+.achievement-card.unlocked {
+    border-color: rgba(0,255,123,0.9);
+    box-shadow: 0 0 18px rgba(0,255,123,0.7);
+}
+
+/* Settings toggles */
+.settings-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    margin-bottom: 6px;
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+    .app-shell {
+        grid-template-columns: 60px minmax(0, 1fr);
+    }
+    .content {
+        grid-template-columns: 1fr;
+    }
+    .hero {
+        grid-template-columns: 1fr;
+    }
+    .contact-grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+</head>
+<body>
+
+<!-- =========================================================
+     AUTH OVERLAY
+     ========================================================= -->
+<div id="authOverlay" class="auth-overlay">
+    <div class="auth-card">
+        <div class="auth-title">NeonCore Hologram Console</div>
+        <div class="auth-subtitle">
+            Fictional cyberpunk operations OS. Create an account, log in, and the console will remember you using
+            localStorage on this device.
+        </div>
+
+        <div id="authForms">
+            <!-- LOGIN -->
+            <div id="loginForm">
+                <div class="form-group">
+                    <label for="loginUsername">Username</label>
+                    <input id="loginUsername" type="text" placeholder="Enter your username">
+                </div>
+                <div class="form-group">
+                    <label for="loginPassword">Password</label>
+                    <input id="loginPassword" type="password" placeholder="Enter your password">
+                </div>
+                <button class="btn btn-primary" onclick="login()">Sign in</button>
+                <div id="loginStatus" class="status"></div>
+                <div class="auth-toggle">
+                    New to NeonCore?
+                    <button type="button" onclick="toggleAuthMode('register')">Create an account</button>
+                </div>
+            </div>
+
+            <!-- REGISTER -->
+            <div id="registerForm" style="display:none;">
+                <div class="form-group">
+                    <label for="regUsername">Username</label>
+                    <input id="regUsername" type="text" placeholder="Choose a username">
+                </div>
+                <div class="form-group">
+                    <label for="regEmail">Email</label>
+                    <input id="regEmail" type="email" placeholder="Your email">
+                </div>
+                <div class="form-group">
+                    <label for="regPassword">Password</label>
+                    <input id="regPassword" type="password" placeholder="Create a password">
+                </div>
+                <button class="btn btn-primary" onclick="register()">Create account</button>
+                <div id="registerStatus" class="status"></div>
+                <div class="auth-toggle">
+                    Already have an account?
+                    <button type="button" onclick="toggleAuthMode('login')">Sign in instead</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- =========================================================
+     MAIN APP
+     ========================================================= -->
+<div class="app-shell" id="appShell" style="display:none;">
+    <!-- SLIM HOLOGRAM SIDEBAR -->
+    <aside class="sidebar">
+        <div class="brand-cube"></div>
+        <div class="sidebar-section-label">Core</div>
+        <ul class="nav-vertical">
+            <li><button class="nav-holo-btn active" onclick="showPage('home', this)"><span class="nav-holo-icon">🏠</span><span class="nav-holo-label">HOME</span></button></li>
+            <li><button class="nav-holo-btn" onclick="showPage('services', this)"><span class="nav-holo-icon">🧩</span><span class="nav-holo-label">SERV</span></button></li>
+            <li><button class="nav-holo-btn" onclick="showPage('dashboard', this)"><span class="nav-holo-icon">📊</span><span class="nav-holo-label">DASH</span></button></li>
+            <li><button class="nav-holo-btn" onclick="showPage('projects', this)"><span class="nav-holo-icon">📁</span><span class="nav-holo-label">PROJ</span></button></li>
+            <li><button class="nav-holo-btn" onclick="showPage('tasks', this)"><span class="nav-holo-icon">✅</span><span class="nav-holo-label">TASK</span></button></li>
+            <li><button class="nav-holo-btn" onclick="showPage('chat', this)"><span class="nav-holo-icon">💬</span><span class="nav-holo-label">CHAT</span></button></li>
+        </ul>
+
+        <div class="sidebar-section-label">System</div>
+        <ul class="nav-vertical">
+            <li><button class="nav-holo-btn" onclick="showPage('vault', this)"><span class="nav-holo-icon">🔐</span><span class="nav-holo-label">VAULT</span></button></li>
+            <li><button class="nav-holo-btn" onclick="showPage('achievements', this)"><span class="nav-holo-icon">🏆</span><span class="nav-holo-label">ACHV</span></button></li>
+            <li><button class="nav-holo-btn" onclick="showPage('about', this)"><span class="nav-holo-icon">💡</span><span class="nav-holo-label">ABOUT</span></button></li>
+            <li><button class="nav-holo-btn" onclick="showPage('contact', this)"><span class="nav-holo-icon">📞</span><span class="nav-holo-label">CNTC</span></button></li>
+            <li><button class="nav-holo-btn" onclick="showPage('settings', this)"><span class="nav-holo-icon">⚙️</span><span class="nav-holo-label">SETT</span></button></li>
+        </ul>
+
+        <div class="sidebar-footer">
+            NeonCore Innovations<br>
+            Hologram OS • <span id="year"></span>
+        </div>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="main">
+        <!-- TOPBAR -->
+        <div class="topbar">
+            <div>
+                <div class="topbar-title" id="topbarTitle">Home</div>
+                <div class="topbar-subtitle">
+                    NeonCore Innovations • Fictional hologram operations console. Built with HTML, CSS, JavaScript, and localStorage memory.
+                </div>
+            </div>
+            <div class="topbar-actions">
+                <button class="btn" onclick="saveAllMemory()">💾 Save memory</button>
+                <button class="btn btn-danger" onclick="logout()">⏏ Log out</button>
+            </div>
+        </div>
+
+        <!-- CONTENT GRID -->
+        <div class="content">
+            <!-- LEFT PANEL: MAIN PAGES -->
+            <section class="panel">
+                <!-- HOME -->
+                <div id="page-home" class="page active">
+                    <div class="hero">
+                        <div>
+                            <div class="hero-title">
+                                Welcome to <span class="hero-highlight">NeonCore Innovations</span>
+                            </div>
+                            <div class="hero-text">
+                                This is a fictional cyberpunk operations OS. The interface is designed as a hard‑light
+                                hologram console: glitching, flickering, and glowing in neon green, yellow, and cyan.
+                                It remembers your account, notes, tasks, projects, and preferences using localStorage.
+                            </div>
+                            <div class="hero-badges">
+                                <div class="badge neon">Hologram sidebar</div>
+                                <div class="badge">HTML • CSS • JavaScript</div>
+                                <div class="badge">LocalStorage memory</div>
+                                <div class="badge">Projects & tasks</div>
+                                <div class="badge">Chat simulation</div>
+                                <div class="badge">File vault</div>
+                                <div class="badge">Achievements</div>
+                                <div class="badge">Settings & themes</div>
+                            </div>
+                        </div>
+                        <div class="hero-visual">
+                            <div class="hero-orbit"></div>
+                            <div class="hero-node"></div>
+                            <div class="hero-node"></div>
+                            <div class="hero-node"></div>
+                            <div class="hero-center">
+                                <div style="font-size:10px;letter-spacing:0.16em;text-transform:uppercase;color:var(--text-muted);">
+                                    NeonCore Innovations
+                                </div>
+                                <div style="margin-top:4px;font-size:13px;font-weight:600;">
+                                    Hologram Operations Console
+                                </div>
+                                <div style="margin-top:4px;color:var(--neon-green);font-size:11px;">
+                                    Status: Stable • Glitch Level: Heavy • Sidebar: Slim Left
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="margin-top:10px;font-size:11px;color:var(--text-muted);line-height:1.6;">
+                        The idea behind NeonCore is to treat operations tools like a cockpit, not a spreadsheet.
+                        Instead of flat grey boxes, you get a neon hologram environment that feels alive. In a real
+                        product, this console would connect to APIs, monitoring tools, and automation pipelines. Here,
+                        everything runs locally in your browser, but still behaves like a small app with memory.
+                    </div>
+                </div>
+
+                <!-- SERVICES -->
+                <div id="page-services" class="page">
+                    <div class="panel-header">
+                        <div>
+                            <div class="panel-title">Services • NeonCore Innovations</div>
+                            <div class="panel-subtitle">
+                                A fictional service catalogue that reads like a real neon operations studio.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="services-grid">
+                        <div class="service-card">
+                            <div class="service-title">Hologram Dashboards</div>
+                            <div class="service-tagline">
+                                High‑contrast dashboards that feel like command centers. Every metric is treated as a
+                                signal, not just a number.
+                            </div>
+                        </div>
+                        <div class="service-card">
+                            <div class="service-title">Signal Mapping</div>
+                            <div class="service-tagline">
+                                We map logs, events, and alerts into a single visual language so patterns become obvious
+                                at a glance.
+                            </div>
+                        </div>
+                        <div class="service-card">
+                            <div class="service-title">Automation Flows</div>
+                            <div class="service-tagline">
+                                We choreograph automation like a dance: predictable, debuggable, and easy to adjust
+                                without breaking everything.
+                            </div>
+                        </div>
+                        <div class="service-card">
+                            <div class="service-title">Ops Storytelling</div>
+                            <div class="service-tagline">
+                                We turn complex systems into narratives that teams can understand, share, and improve.
+                            </div>
+                        </div>
+                        <div class="service-card">
+                            <div class="service-title">Interface Re‑skins</div>
+                            <div class="service-tagline">
+                                We wrap existing tools in neon skins so teams get a fresh experience without changing
+                                their underlying stack.
+                            </div>
+                        </div>
+                        <div class="service-card">
+                            <div class="service-title">Training & Onboarding</div>
+                            <div class="service-tagline">
+                                Interactive tours, guided scenarios, and hologram‑style walkthroughs to help new people
+                                learn your tools quickly.
+                            </div>
+                        </div>
+                    </div>
+
+                    <ul class="values-list">
+                        <li><strong>Clarity first:</strong> Every screen should answer “What’s happening?” in under five seconds.</li>
+                        <li><strong>Emotion matters:</strong> Tools shape how people feel about their work. NeonCore leans into that.</li>
+                        <li><strong>Ownership:</strong> Teams should feel like the console belongs to them, not the other way around.</li>
+                    </ul>
+                </div>
+
+                <!-- DASHBOARD -->
+                <div id="page-dashboard" class="page">
+                    <div class="panel-header">
+                        <div>
+                            <div class="panel-title">Analytics Dashboard</div>
+                            <div class="panel-subtitle">
+                                Simulated metrics that update over time to make the console feel alive.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="metrics-grid">
+                        <div class="metric-card">
+                            <div class="metric-label">Active Workspaces</div>
+                            <div class="metric-value" id="metricWorkspaces">12</div>
+                            <div style="font-size:10px;color:var(--text-muted);">
+                                Fictional number of teams currently using NeonCore.
+                            </div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-label">Event Throughput</div>
+                            <div class="metric-value" id="metricThroughput">4.1k/s</div>
+                            <div style="font-size:10px;color:var(--text-muted);">
+                                Synthetic events per second flowing through the system.
+                            </div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-label">Automation Routines</div>
+                            <div class="metric-value" id="metricRoutines">38</div>
+                            <div style="font-size:10px;color:var(--text-muted);">
+                                Number of fictional automation flows currently active.
+                            </div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-label">Client Satisfaction</div>
+                            <div class="metric-value" id="metricSatisfaction">97%</div>
+                            <div style="font-size:10px;color:var(--text-muted);">
+                                A made‑up but aspirational satisfaction score.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="margin-top:10px;font-size:11px;color:var(--text-muted);line-height:1.5;">
+                        In a real deployment, this dashboard would connect to live data sources: monitoring tools,
+                        ticketing systems, automation logs, and more. Here, JavaScript generates changing values to
+                        simulate activity. The goal is to show how a single HTML file can still feel dynamic and
+                        responsive, even without a backend.
+                    </div>
+                </div>
+
+                <!-- PROJECTS -->
+                <div id="page-projects" class="page">
+                    <div class="panel-header">
+                        <div>
+                            <div class="panel-title">Projects • NeonCore Studio</div>
+                            <div class="panel-subtitle">
+                                Create and store fictional projects in your browser’s memory.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="projectName">Project name</label>
+                        <input id="projectName" type="text" placeholder="e.g. NightShift Monitoring Console">
+                    </div>
+                    <div class="form-group">
+                        <label for="projectType">Project type</label>
+                        <select id="projectType">
+                            <option value="Dashboard">Dashboard</option>
+                            <option value="Automation Flow">Automation Flow</option>
+                            <option value="Training Experience">Training Experience</option>
+                            <option value="Interface Re‑skin">Interface Re‑skin</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="projectNotes">Project notes</label>
+                        <textarea id="projectNotes" placeholder="Describe what this project is about, who it’s for, and what success looks like."></textarea>
+                    </div>
+                    <button class="btn btn-primary" onclick="addProject()">Add project</button>
+                    <div id="projectsStatus" class="status"></div>
+
+                    <table class="table" id="projectsTable">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Type</th>
+                                <th>Summary</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="projectsBody"></tbody>
+                    </table>
+                </div>
+
+                <!-- TASKS -->
+                <div id="page-tasks" class="page">
+                    <div class="panel-header">
+                        <div>
+                            <div class="panel-title">Task Manager</div>
+                            <div class="panel-subtitle">
+                                Keep track of things you want to do in this hologram OS.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="taskText">New task</label>
+                        <input id="taskText" type="text" placeholder="e.g. Design new NeonCore theme">
+                    </div>
+                    <button class="btn btn-primary" onclick="addTask()">Add task</button>
+                    <div id="tasksStatus" class="status"></div>
+
+                    <ul class="task-list" id="taskList"></ul>
+                </div>
+
+                <!-- CHAT -->
+                <div id="page-chat" class="page">
+                    <div class="panel-header">
+                        <div>
+                            <div class="panel-title">NeonCore Chat Simulation</div>
+                            <div class="panel-subtitle">
+                                A tiny local chat log that pretends you’re talking to the console.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="chat-window" id="chatWindow"></div>
+
+                    <div class="form-group" style="margin-top:6px;">
+                        <label for="chatInput">Message</label>
+                        <input id="chatInput" type="text" placeholder="Type something and press Send">
+                    </div>
+                    <button class="btn btn-primary" onclick="sendChat()">Send</button>
+                    <button class="btn" style="margin-left:6px;" onclick="clearChat()">Clear chat</button>
+                </div>
+
+                <!-- ABOUT -->
+                <div id="page-about" class="page">
+                    <div class="panel-header">
+                        <div>
+                            <div class="panel-title">About NeonCore Innovations</div>
+                            <div class="panel-subtitle">
+                                A fictional business with a detailed story to make the app feel real.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="font-size:11px;color:var(--text-muted);line-height:1.6;">
+                        <strong>NeonCore Innovations</strong> is imagined as a small, focused studio that designs and
+                        builds digital control consoles for teams that care about both function and feel. Instead of
+                        treating dashboards as boring admin screens, NeonCore treats them as the “cockpit” of a team’s
+                        work—something that should be clear, expressive, and satisfying to use.
+                        <br><br>
+                        In this fictional universe, NeonCore works with:
+                        <ul style="margin-top:4px;padding-left:18px;">
+                            <li>Ops teams who need to see system health at a glance.</li>
+                            <li>Support teams who want better visibility into client journeys.</li>
+                            <li>Product teams who want to understand how features behave in the wild.</li>
+                            <li>Leaders who want high‑level views without losing important detail.</li>
+                        </ul>
+                        The studio’s philosophy is built around three pillars:
+                        <br><br>
+                        <strong>1. Visual honesty.</strong> Good interfaces don’t hide complexity—they organise it.
+                        <br><br>
+                        <strong>2. Emotional design.</strong> Tools shape how people feel about their work. NeonCore
+                        leans into neon highlights and dark backgrounds to create a sense of focus and energy.
+                        <br><br>
+                        <strong>3. Ownership.</strong> Teams should feel like the console belongs to them. That’s why
+                        NeonCore emphasises custom themes, naming, and layouts that reflect each team’s identity.
+                    </div>
+                </div>
+
+                <!-- CONTACT -->
+                <div id="page-contact" class="page">
+                    <div class="panel-header">
+                        <div>
+                            <div class="panel-title">Contact • NeonCore Innovations</div>
+                            <div class="panel-subtitle">
+                                Fictional studio, real contact details for you.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="contact-grid">
+                        <div class="contact-card">
+                            <div class="contact-item">
+                                <div class="contact-label">Business Name</div>
+                                <div>NeonCore Innovations</div>
+                            </div>
+                            <div class="contact-item">
+                                <div class="contact-label">Tagline</div>
+                                <div>“Where your operations glow in the dark.”</div>
+                            </div>
+                            <div class="contact-item">
+                                <div class="contact-label">Primary Contact Email</div>
+                                <div>
+                                    <a href="mailto:henrihinds50@gmail.com" style="color:var(--neon-green);text-decoration:none;">
+                                        henrihinds50@gmail.com
+                                    </a>
+                                </div>
+                            </div>
+                            <div class="contact-item">
+                                <div class="contact-label">Phone</div>
+                                <div>
+                                    <a href="tel:+447301062127" style="color:var(--neon-yellow);text-decoration:none;">
+                                        07301062127
+                                    </a>
+                                </div>
+                            </div>
+                            <div class="contact-item">
+                                <div class="contact-label">Location</div>
+                                <div>NeonCore Studio • (Fictional) Signal District</div>
+                            </div>
+                        </div>
+
+                        <div class="contact-card">
+                            <div class="contact-item">
+                                <div class="contact-label">Quick message (stored locally)</div>
+                                <textarea id="contactMessage" placeholder="Write a message or notes here. It will be saved only in this browser."></textarea>
+                            </div>
+                            <button class="btn btn-primary" onclick="saveContactMessage()">Save message locally</button>
+                            <div id="contactStatus" class="status"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SETTINGS -->
+                <div id="page-settings" class="page">
+                    <div class="panel-header">
+                        <div>
+                            <div class="panel-title">Settings • Hologram OS</div>
+                            <div class="panel-subtitle">
+                                Adjust theme accent and some behaviour flags (stored per user).
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="settings-row">
+                        <span>Accent colour</span>
+                        <button class="btn" onclick="cycleAccent()">🎨 <span id="accentLabel">Neon Green</span></button>
+                    </div>
+                    <div class="settings-row">
+                        <span>Compact metrics mode</span>
+                        <button class="btn" onclick="toggleCompactMetrics()">Toggle</button>
+                    </div>
+                    <div class="settings-row">
+                        <span>Reset all local data</span>
+                        <button class="btn btn-danger" onclick="resetAll()">Reset</button>
+                    </div>
+
+                    <div style="margin-top:8px;font-size:11px;color:var(--text-muted);">
+                        Settings are stored per user using localStorage. Resetting will clear your notes, tasks,
+                        projects, chat, files, and preferences for this account on this device.
+                    </div>
+                </div>
+
+                <!-- ACHIEVEMENTS -->
+                <div id="page-achievements" class="page">
+                    <div class="panel-header">
+                        <div>
+                            <div class="panel-title">Achievements</div>
+                            <div class="panel-subtitle">
+                                Small milestones unlocked as you use the console.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="achievements-grid" id="achievementsGrid"></div>
+                </div>
+
+                <!-- VAULT (just info text here, file stuff on right) -->
+                <div id="page-vault" class="page">
+                    <div class="panel-header">
+                        <div>
+                            <div class="panel-title">Neon Vault</div>
+                            <div class="panel-subtitle">
+                                Your local file vault lives in the right panel. This page explains the concept.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="font-size:11px;color:var(--text-muted);line-height:1.6;">
+                        The Neon Vault is a local, browser‑only storage area where you can keep small files encoded as
+                        data URLs. They never leave your device. This is not secure encryption—just a convenient way to
+                        simulate a vault in a single‑file app. For anything sensitive, you’d want a real backend and
+                        proper encryption.
+                        <br><br>
+                        On the right side of the console, you can upload files, list them, download them again, or
+                        delete them. Each file is stored under your account in localStorage.
+                    </div>
+                </div>
+            </section>
+
+            <!-- RIGHT PANEL: NOTES / FILES / USER INFO -->
+            <section class="panel">
+                <div class="panel-header">
+                    <div>
+                        <div class="panel-title">Personal Memory & Vault</div>
+                        <div class="panel-subtitle">
+                            Notes, files, and quick info stored locally for your account.
+                        </div>
+                    </div>
+                    <div style="font-size:10px;color:var(--text-muted);" id="userInfoLabel">
+                        Signed in as: —
+                    </div>
+                </div>
+
+                <div class="notes-area">
+                    <div class="form-group">
+                        <label for="noteTitle">Note title</label>
+                        <input id="noteTitle" type="text" placeholder="e.g. Ideas for NeonCore features">
+                    </div>
+                    <div class="form-group">
+                        <label for="noteBody">Note content</label>
+                        <textarea id="noteBody" placeholder="Write anything you want NeonCore to remember on this device."></textarea>
+                    </div>
+                    <button class="btn btn-primary" onclick="saveNotes()">Save notes</button>
+                    <button class="btn" style="margin-left:6px;" onclick="loadNotes()">Load notes</button>
+                    <div id="notesStatus" class="status"></div>
+
+                    <div style="margin-top:10px;font-size:10px;color:var(--text-muted);">
+                        Notes and preferences are stored using <code>localStorage</code>. They stay on this device and
+                        browser only. Clearing your browser storage will reset NeonCore’s memory.
+                    </div>
+
+                    <hr style="border:none;border-top:1px solid var(--border-soft);margin:10px 0;">
+
+                    <div class="file-upload-box">
+                        <div style="margin-bottom:4px;">Upload a file to store it in NeonCore’s local “vault”.</div>
+                        <input type="file" id="fileInput">
+                        <div style="margin-top:6px;">
+                            <button class="btn btn-primary" onclick="saveFile()">Upload file</button>
+                        </div>
+                        <div id="fileStatus" class="status"></div>
+                    </div>
+
+                    <div style="margin-top:8px;font-size:11px;">
+                        <strong>Stored files</strong>
+                        <button class="btn" style="margin-left:6px;" onclick="loadFiles()">Refresh list</button>
+                    </div>
+                    <ul id="fileList" class="file-list"></ul>
+                </div>
+            </section>
+        </div>
+    </main>
+</div>
+
+<script>
+/* =========================================================
+   STORAGE KEYS & GLOBALS
+   ========================================================= */
+const STORAGE_KEYS = {
+    USERS: "neoncore_users",
+    CURRENT_USER: "neoncore_current_user",
+    NOTES: "neoncore_notes_",
+    ACCENT: "neoncore_accent_",
+    FILE_PREFIX: "neoncore_file_",
+    CONTACT_MSG: "neoncore_contact_",
+    PROJECTS: "neoncore_projects_",
+    TASKS: "neoncore_tasks_",
+    CHAT: "neoncore_chat_",
+    SETTINGS: "neoncore_settings_",
+    ACHIEVEMENTS: "neoncore_achievements_"
+};
+
+let currentUser = null;
+let accentIndex = 0;
+const accents = [
+    { name: "Neon Green", color: "#00ff7b" },
+    { name: "Neon Yellow", color: "#ffe600" },
+    { name: "Neon Cyan", color: "#00e5ff" },
+    { name: "Neon Pink", color: "#ff4bff" }
+];
+
+const defaultAchievements = [
+    { id: "login_once", name: "Boot Sequence", desc: "Logged into NeonCore at least once.", unlocked: false },
+    { id: "create_project", name: "Project Initiator", desc: "Created your first project.", unlocked: false },
+    { id: "add_task", name: "Task Runner", desc: "Added your first task.", unlocked: false },
+    { id: "save_note", name: "Memory Anchor", desc: "Saved a note in the console.", unlocked: false },
+    { id: "upload_file", name: "Vault Keeper", desc: "Uploaded a file to the Neon Vault.", unlocked: false },
+    { id: "send_chat", name: "Console Whisperer", desc: "Sent a message in the chat simulation.", unlocked: false }
+];
+
+/* =========================================================
+   USER MANAGEMENT
+   ========================================================= */
+function getUsers() {
+    const raw = localStorage.getItem(STORAGE_KEYS.USERS);
+    if (!raw) return {};
+    try { return JSON.parse(raw); } catch { return {}; }
+}
+
+function saveUsers(users) {
+    localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(users));
+}
+
+function toggleAuthMode(mode) {
+    const loginForm = document.getElementById("loginForm");
+    const registerForm = document.getElementById("registerForm");
+    document.getElementById("loginStatus").textContent = "";
+    document.getElementById("registerStatus").textContent = "";
+    if (mode === "register") {
+        loginForm.style.display = "none";
+        registerForm.style.display = "block";
+    } else {
+        loginForm.style.display = "block";
+        registerForm.style.display = "none";
+    }
+}
+
+function register() {
+    const username = document.getElementById("regUsername").value.trim();
+    const email = document.getElementById("regEmail").value.trim();
+    const password = document.getElementById("regPassword").value;
+
+    const status = document.getElementById("registerStatus");
+    status.textContent = "";
+    status.className = "status";
+
+    if (!username || !email || !password) {
+        status.textContent = "Please fill in all fields.";
+        status.classList.add("error");
+        return;
+    }
+
+    const users = getUsers();
+    if (users[username]) {
+        status.textContent = "That username is already taken.";
+        status.classList.add("error");
+        return;
+    }
+
+    users[username] = { email, password };
+    saveUsers(users);
+
+    status.textContent = "Account created! You can now sign in.";
+    status.classList.add("ok");
+    document.getElementById("regPassword").value = "";
+}
+
+function login() {
+    const username = document.getElementById("loginUsername").value.trim();
+    const password = document.getElementById("loginPassword").value;
+    const status = document.getElementById("loginStatus");
+    status.textContent = "";
+    status.className = "status";
+
+    if (!username || !password) {
+        status.textContent = "Please enter both username and password.";
+        status.classList.add("error");
+        return;
+    }
+
+    const users = getUsers();
+    const user = users[username];
+    if (!user || user.password !== password) {
+        status.textContent = "Invalid username or password.";
+        status.classList.add("error");
+        return;
+    }
+
+    currentUser = { username, email: user.email };
+    localStorage.setItem(STORAGE_KEYS.CURRENT_USER, JSON.stringify(currentUser));
+    status.textContent = "Signed in successfully.";
+    status.classList.add("ok");
+
+    unlockAchievement("login_once");
+
+    setTimeout(() => {
+        document.getElementById("authOverlay").style.display = "none";
+        document.getElementById("appShell").style.display = "grid";
+        updateUserInfo();
+        loadAccent();
+        loadNotes();
+        loadContactMessage();
+        loadProjects();
+        loadTasks();
+        loadChat();
+        loadFiles();
+        loadSettings();
+        renderAchievements();
+    }, 400);
+}
+
+function logout() {
+    localStorage.removeItem(STORAGE_KEYS.CURRENT_USER);
+    currentUser = null;
+    document.getElementById("appShell").style.display = "none";
+    document.getElementById("authOverlay").style.display = "flex";
+    document.getElementById("loginPassword").value = "";
+    document.getElementById("loginStatus").textContent = "";
+}
+
+function updateUserInfo() {
+    const label = document.getElementById("userInfoLabel");
+    if (currentUser) {
+        label.textContent = `Signed in as: ${currentUser.username}`;
+    } else {
+        label.textContent = "Signed in as: —";
+    }
+}
+
+/* =========================================================
+   NAVIGATION
+   ========================================================= */
+function showPage(pageName, navButton) {
+    document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+    const page = document.getElementById("page-" + pageName);
+    if (page) page.classList.add("active");
+
+    document.querySelectorAll(".nav-holo-btn").forEach(btn => btn.classList.remove("active"));
+    if (navButton) navButton.classList.add("active");
+
+    const titleMap = {
+        home: "Home",
+        services: "Services",
+        dashboard: "Dashboard",
+        projects: "Projects",
+        tasks: "Tasks",
+        chat: "Chat",
+        vault: "Vault",
+        achievements: "Achievements",
+        about: "About",
+        contact: "Contact",
+        settings: "Settings"
+    };
+    document.getElementById("topbarTitle").textContent = titleMap[pageName] || "NeonCore";
+}
+
+/* =========================================================
+   ACCENT / THEME MEMORY
+   ========================================================= */
+function applyAccent() {
+    const accent = accents[accentIndex];
+    document.documentElement.style.setProperty("--neon-green", accent.color);
+    document.getElementById("accentLabel").textContent = accent.name;
+}
+
+function cycleAccent() {
+    accentIndex = (accentIndex + 1) % accents.length;
+    applyAccent();
+    if (currentUser) {
+        const settings = getSettings();
+        settings.accentIndex = accentIndex;
+        saveSettings(settings);
+    }
+}
+
+function loadAccent() {
+    if (!currentUser) return;
+    const settings = getSettings();
+    accentIndex = settings.accentIndex || 0;
+    applyAccent();
+}
+
+/* =========================================================
+   NOTES / MEMORY
+   ========================================================= */
+function saveNotes() {
+    if (!currentUser) return;
+    const title = document.getElementById("noteTitle").value;
+    const body = document.getElementById("noteBody").value;
+    const payload = { title, body };
+    localStorage.setItem(STORAGE_KEYS.NOTES + currentUser.username, JSON.stringify(payload));
+    const status = document.getElementById("notesStatus");
+    status.textContent = "Notes saved.";
+    status.className = "status ok";
+    unlockAchievement("save_note");
+}
+
+function loadNotes() {
+    if (!currentUser) return;
+    const raw = localStorage.getItem(STORAGE_KEYS.NOTES + currentUser.username);
+    const status = document.getElementById("notesStatus");
+    status.textContent = "";
+    status.className = "status";
+    if (!raw) {
+        status.textContent = "No notes saved yet.";
+        status.classList.add("error");
+        return;
+    }
+    try {
+        const payload = JSON.parse(raw);
+        document.getElementById("noteTitle").value = payload.title || "";
+        document.getElementById("noteBody").value = payload.body || "";
+        status.textContent = "Notes loaded.";
+        status.classList.add("ok");
+    } catch {
+        status.textContent = "Could not read saved notes.";
+        status.classList.add("error");
+    }
+}
+
+/* =========================================================
+   FILE UPLOAD / DOWNLOAD
+   ========================================================= */
+function saveFile() {
+    if (!currentUser) return;
+    const input = document.getElementById("fileInput");
+    const file = input.files[0];
+    const status = document.getElementById("fileStatus");
+    status.textContent = "";
+    status.className = "status";
+
+    if (!file) {
+        status.textContent = "No file selected.";
+        status.classList.add("error");
+        return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = function() {
+        const key = STORAGE_KEYS.FILE_PREFIX + currentUser.username + "_" + file.name;
+        localStorage.setItem(key, reader.result);
+        status.textContent = "File stored locally.";
+        status.classList.add("ok");
+        input.value = "";
+        loadFiles();
+        unlockAchievement("upload_file");
+    };
+    reader.readAsDataURL(file);
+}
+
+function loadFiles() {
+    if (!currentUser) return;
+    const list = document.getElementById("fileList");
+    list.innerHTML = "";
+    const prefix = STORAGE_KEYS.FILE_PREFIX + currentUser.username + "_";
+    const keys = Object.keys(localStorage).filter(k => k.startsWith(prefix));
+
+    if (keys.length === 0) {
+        const li = document.createElement("li");
+        li.textContent = "No files stored yet.";
+        list.appendChild(li);
+        return;
+    }
+
+    keys.forEach(key => {
+        const filename = key.substring(prefix.length);
+        const li = document.createElement("li");
+        const nameSpan = document.createElement("span");
+        nameSpan.textContent = filename;
+
+        const actions = document.createElement("span");
+        const downloadLink = document.createElement("a");
+        downloadLink.href = localStorage.getItem(key);
+        downloadLink.download = filename;
+        downloadLink.textContent = "Download";
+        downloadLink.style.color = "var(--neon-green)";
+        downloadLink.style.textDecoration = "none";
+        downloadLink.style.marginRight = "6px";
+
+        const deleteBtn = document.createElement("button");
+        deleteBtn.textContent = "Delete";
+        deleteBtn.className = "btn";
+        deleteBtn.style.fontSize = "9px";
+        deleteBtn.onclick = () => {
+            localStorage.removeItem(key);
+            loadFiles();
+        };
+
+        actions.appendChild(downloadLink);
+        actions.appendChild(deleteBtn);
+
+        li.appendChild(nameSpan);
+        li.appendChild(actions);
+        list.appendChild(li);
+    });
+}
+
+/* =========================================================
+   CONTACT MESSAGE MEMORY
+   ========================================================= */
+function saveContactMessage() {
+    if (!currentUser) return;
+    const msg = document.getElementById("contactMessage").value;
+    localStorage.setItem(STORAGE_KEYS.CONTACT_MSG + currentUser.username, msg);
+    const status = document.getElementById("contactStatus");
+    status.textContent = "Message saved locally.";
+    status.className = "status ok";
+}
+
+function loadContactMessage() {
+    if (!currentUser) return;
+    const raw = localStorage.getItem(STORAGE_KEYS.CONTACT_MSG + currentUser.username);
+    if (raw !== null) {
+        document.getElementById("contactMessage").value = raw;
+        const status = document.getElementById("contactStatus");
+        status.textContent = "Loaded your saved message.";
+        status.className = "status ok";
+    }
+}
+
+/* =========================================================
+   PROJECTS MEMORY
+   ========================================================= */
+function getProjects() {
+    if (!currentUser) return [];
+    const raw = localStorage.getItem(STORAGE_KEYS.PROJECTS + currentUser.username);
+    if (!raw) return [];
+    try { return JSON.parse(raw); } catch { return []; }
+}
+
+function saveProjects(projects) {
+    if (!currentUser) return;
+    localStorage.setItem(STORAGE_KEYS.PROJECTS + currentUser.username, JSON.stringify(projects));
+}
+
+function renderProjects() {
+    const body = document.getElementById("projectsBody");
+    body.innerHTML = "";
+    const projects = getProjects();
+    if (projects.length === 0) {
+        const row = document.createElement("tr");
+        const cell = document.createElement("td");
+        cell.colSpan = 4;
+        cell.textContent = "No projects saved yet.";
+        cell.style.color = "var(--text-muted)";
+        row.appendChild(cell);
+        body.appendChild(row);
+        return;
+    }
+
+    projects.forEach((p, index) => {
+        const row = document.createElement("tr");
+
+        const nameCell = document.createElement("td");
+        nameCell.textContent = p.name;
+
+        const typeCell = document.createElement("td");
+        typeCell.textContent = p.type;
+
+        const summaryCell = document.createElement("td");
+        summaryCell.textContent = p.notes.length > 60 ? p.notes.slice(0, 60) + "…" : p.notes;
+
+        const actionsCell = document.createElement("td");
+        const delBtn = document.createElement("button");
+        delBtn.textContent = "Delete";
+        delBtn.className = "btn";
+        delBtn.style.fontSize = "9px";
+        delBtn.onclick = () => {
+            const projects = getProjects();
+            projects.splice(index, 1);
+            saveProjects(projects);
+            renderProjects();
+        };
+        actionsCell.appendChild(delBtn);
+
+        row.appendChild(nameCell);
+        row.appendChild(typeCell);
+        row.appendChild(summaryCell);
+        row.appendChild(actionsCell);
+        body.appendChild(row);
+    });
+}
+
+function addProject() {
+    if (!currentUser) return;
+    const name = document.getElementById("projectName").value.trim();
+    const type = document.getElementById("projectType").value;
+    const notes = document.getElementById("projectNotes").value.trim();
+    const status = document.getElementById("projectsStatus");
+    status.textContent = "";
+    status.className = "status";
+
+    if (!name || !notes) {
+        status.textContent = "Please provide a project name and notes.";
+        status.classList.add("error");
+        return;
+    }
+
+    const projects = getProjects();
+    projects.push({ name, type, notes });
+    saveProjects(projects);
+    renderProjects();
+
+    document.getElementById("projectName").value = "";
+    document.getElementById("projectNotes").value = "";
+
+    status.textContent = "Project added.";
+    status.classList.add("ok");
+    unlockAchievement("create_project");
+}
+
+function loadProjects() {
+    renderProjects();
+}
+
+/* =========================================================
+   TASKS
+   ========================================================= */
+function getTasks() {
+    if (!currentUser) return [];
+    const raw = localStorage.getItem(STORAGE_KEYS.TASKS + currentUser.username);
+    if (!raw) return [];
+    try { return JSON.parse(raw); } catch { return []; }
+}
+
+function saveTasks(tasks) {
+    if (!currentUser) return;
+    localStorage.setItem(STORAGE_KEYS.TASKS + currentUser.username, JSON.stringify(tasks));
+}
+
+function renderTasks() {
+    const list = document.getElementById("taskList");
+    list.innerHTML = "";
+    const tasks = getTasks();
+    if (tasks.length === 0) {
+        const li = document.createElement("li");
+        li.textContent = "No tasks yet.";
+        li.style.color = "var(--text-muted)";
+        list.appendChild(li);
+        return;
+    }
+
+    tasks.forEach((t, index) => {
+        const li = document.createElement("li");
+        if (t.done) li.classList.add("done");
+
+        const textSpan = document.createElement("span");
+        textSpan.textContent = t.text;
+
+        const actions = document.createElement("span");
+
+        const toggleBtn = document.createElement("button");
+        toggleBtn.textContent = t.done ? "Undo" : "Done";
+        toggleBtn.className = "btn";
+        toggleBtn.style.fontSize = "9px";
+        toggleBtn.onclick = () => {
+            const tasks = getTasks();
+            tasks[index].done = !tasks[index].done;
+            saveTasks(tasks);
+            renderTasks();
+        };
+
+        const delBtn = document.createElement("button");
+        delBtn.textContent = "X";
+        delBtn.className = "btn";
+        delBtn.style.fontSize = "9px";
+        delBtn.style.marginLeft = "4px";
+        delBtn.onclick = () => {
+            const tasks = getTasks();
+            tasks.splice(index, 1);
+            saveTasks(tasks);
+            renderTasks();
+        };
+
+        actions.appendChild(toggleBtn);
+        actions.appendChild(delBtn);
+
+        li.appendChild(textSpan);
+        li.appendChild(actions);
+        list.appendChild(li);
+    });
+}
+
+function addTask() {
+    if (!currentUser) return;
+    const text = document.getElementById("taskText").value.trim();
+    const status = document.getElementById("tasksStatus");
+    status.textContent = "";
+    status.className = "status";
+
+    if (!text) {
+        status.textContent = "Please enter a task.";
+        status.classList.add("error");
+        return;
+    }
+
+    const tasks = getTasks();
+    tasks.push({ text, done: false });
+    saveTasks(tasks);
+    renderTasks();
+
+    document.getElementById("taskText").value = "";
+    status.textContent = "Task added.";
+    status.classList.add("ok");
+    unlockAchievement("add_task");
+}
+
+function loadTasks() {
+    renderTasks();
+}
+
+/* =========================================================
+   CHAT
+   ========================================================= */
+function getChat() {
+    if (!currentUser) return [];
+    const raw = localStorage.getItem(STORAGE_KEYS.CHAT + currentUser.username);
+    if (!raw) return [];
+    try { return JSON.parse(raw); } catch { return []; }
+}
+
+function saveChat(messages) {
+    if (!currentUser) return;
+    localStorage.setItem(STORAGE_KEYS.CHAT + currentUser.username, JSON.stringify(messages));
+}
+
+function renderChat() {
+    const windowEl = document.getElementById("chatWindow");
+    windowEl.innerHTML = "";
+    const messages = getChat();
+    if (messages.length === 0) {
+        const div = document.createElement("div");
+        div.className = "chat-message system";
+        div.textContent = "System: This is a local chat simulation. Messages stay in your browser.";
+        windowEl.appendChild(div);
+        return;
+    }
+
+    messages.forEach(m => {
+        const div = document.createElement("div");
+        div.className = "chat-message " + m.role;
+        div.textContent = (m.role === "me" ? "You: " : "Console: ") + m.text;
+        windowEl.appendChild(div);
+    });
+
+    windowEl.scrollTop = windowEl.scrollHeight;
+}
+
+function sendChat() {
+    if (!currentUser) return;
+    const input = document.getElementById("chatInput");
+    const text = input.value.trim();
+    if (!text) return;
+
+    const messages = getChat();
+    messages.push({ role: "me", text });
+    // simple fake reply
+    const reply = "Signal received: \"" + text + "\". Hologram OS acknowledges.";
+    messages.push({ role: "system", text: reply });
+
+    saveChat(messages);
+    renderChat();
+    input.value = "";
+    unlockAchievement("send_chat");
+}
+
+function clearChat() {
+    if (!currentUser) return;
+    localStorage.removeItem(STORAGE_KEYS.CHAT + currentUser.username);
+    renderChat();
+}
+
+function loadChat() {
+    renderChat();
+}
+
+/* =========================================================
+   SETTINGS
+   ========================================================= */
+function getSettings() {
+    if (!currentUser) return {};
+    const raw = localStorage.getItem(STORAGE_KEYS.SETTINGS + currentUser.username);
+    if (!raw) return { accentIndex: 0, compactMetrics: false };
+    try { return JSON.parse(raw); } catch { return { accentIndex: 0, compactMetrics: false }; }
+}
+
+function saveSettings(settings) {
+    if (!currentUser) return;
+    localStorage.setItem(STORAGE_KEYS.SETTINGS + currentUser.username, JSON.stringify(settings));
+}
+
+function loadSettings() {
+    if (!currentUser) return;
+    const settings = getSettings();
+    accentIndex = settings.accentIndex || 0;
+    applyAccent();
+    if (settings.compactMetrics) {
+        document.body.classList.add("compact-metrics");
+    } else {
+        document.body.classList.remove("compact-metrics");
+    }
+}
+
+function toggleCompactMetrics() {
+    if (!currentUser) return;
+    const settings = getSettings();
+    settings.compactMetrics = !settings.compactMetrics;
+    saveSettings(settings);
+    if (settings.compactMetrics) {
+        document.body.classList.add("compact-metrics");
+    } else {
+        document.body.classList.remove("compact-metrics");
+    }
+}
+
+/* =========================================================
+   ACHIEVEMENTS
+   ========================================================= */
+function getAchievements() {
+    if (!currentUser) return defaultAchievements.map(a => ({ ...a }));
+    const raw = localStorage.getItem(STORAGE_KEYS.ACHIEVEMENTS + currentUser.username);
+    if (!raw) return defaultAchievements.map(a => ({ ...a }));
+    try {
+        const stored = JSON.parse(raw);
+        // merge with defaults in case of new ones
+        const map = {};
+        defaultAchievements.forEach(a => { map[a.id] = { ...a }; });
+        stored.forEach(a => { if (map[a.id]) map[a.id].unlocked = a.unlocked; });
+        return Object.values(map);
+    } catch {
+        return defaultAchievements.map(a => ({ ...a }));
+    }
+}
+
+function saveAchievements(list) {
+    if (!currentUser) return;
+    localStorage.setItem(STORAGE_KEYS.ACHIEVEMENTS + currentUser.username, JSON.stringify(list));
+}
+
+function unlockAchievement(id) {
+    if (!currentUser) return;
+    const list = getAchievements();
+    let changed = false;
+    list.forEach(a => {
+        if (a.id === id && !a.unlocked) {
+            a.unlocked = true;
+            changed = true;
+        }
+    });
+    if (changed) {
+        saveAchievements(list);
+        renderAchievements();
+    }
+}
+
+function renderAchievements() {
+    const grid = document.getElementById("achievementsGrid");
+    grid.innerHTML = "";
+    const list = getAchievements();
+    list.forEach(a => {
+        const card = document.createElement("div");
+        card.className = "achievement-card";
+        if (a.unlocked) card.classList.add("unlocked");
+        const title = document.createElement("div");
+        title.style.fontWeight = "600";
+        title.style.marginBottom = "3px";
+        title.textContent = a.name;
+        const desc = document.createElement("div");
+        desc.style.color = "var(--text-muted)";
+        desc.textContent = a.desc;
+        const status = document.createElement("div");
+        status.style.fontSize = "10px";
+        status.style.marginTop = "4px";
+        status.textContent = a.unlocked ? "Unlocked" : "Locked";
+        status.style.color = a.unlocked ? "var(--neon-green)" : "var(--text-muted)";
+        card.appendChild(title);
+        card.appendChild(desc);
+        card.appendChild(status);
+        grid.appendChild(card);
+    });
+}
+
+/* =========================================================
+   SAVE ALL MEMORY (FEEDBACK)
+   ========================================================= */
+function saveAllMemory() {
+    const status = document.getElementById("notesStatus");
+    status.textContent = "All current data is already stored in your browser.";
+    status.className = "status ok";
+}
+
+/* =========================================================
+   RESET ALL
+   ========================================================= */
+function resetAll() {
+    if (!currentUser) return;
+    if (!confirm("This will clear all local data for this account on this device. Continue?")) return;
+
+    localStorage.removeItem(STORAGE_KEYS.NOTES + currentUser.username);
+    localStorage.removeItem(STORAGE_KEYS.CONTACT_MSG + currentUser.username);
+    localStorage.removeItem(STORAGE_KEYS.PROJECTS + currentUser.username);
+    localStorage.removeItem(STORAGE_KEYS.TASKS + currentUser.username);
+    localStorage.removeItem(STORAGE_KEYS.CHAT + currentUser.username);
+    localStorage.removeItem(STORAGE_KEYS.SETTINGS + currentUser.username);
+    localStorage.removeItem(STORAGE_KEYS.ACHIEVEMENTS + currentUser.username);
+
+    const prefix = STORAGE_KEYS.FILE_PREFIX + currentUser.username + "_";
+    Object.keys(localStorage).forEach(k => {
+        if (k.startsWith(prefix)) localStorage.removeItem(k);
+    });
+
+    loadNotes();
+    loadContactMessage();
+    loadProjects();
+    loadTasks();
+    loadChat();
+    loadFiles();
+    loadSettings();
+    renderAchievements();
+}
+
+/* =========================================================
+   INITIALISATION
+   ========================================================= */
+function init() {
+    document.getElementById("year").textContent = new Date().getFullYear();
+
+    const rawUser = localStorage.getItem(STORAGE_KEYS.CURRENT_USER);
+    if (rawUser) {
+        try {
+            currentUser = JSON.parse(rawUser);
+        } catch {
+            currentUser = null;
+        }
+    }
+
+    if (currentUser) {
+        document.getElementById("authOverlay").style.display = "none";
+        document.getElementById("appShell").style.display = "grid";
+        updateUserInfo();
+        loadAccent();
+        loadNotes();
+        loadContactMessage();
+        loadProjects();
+        loadTasks();
+        loadChat();
+        loadFiles();
+        loadSettings();
+        renderAchievements();
+    } else {
+        document.getElementById("authOverlay").style.display = "flex";
+        document.getElementById("appShell").style.display = "none";
+    }
+
+    // Simulated dashboard metric updates
+    setInterval(() => {
+        const workspaces = 8 + Math.floor(Math.random() * 10);
+        const throughput = (3 + Math.random() * 3).toFixed(1);
+        const routines = 20 + Math.floor(Math.random() * 25);
+        const satisfaction = 94 + Math.floor(Math.random() * 6);
+
+        const w = document.getElementById("metricWorkspaces");
+        const t = document.getElementById("metricThroughput");
+        const r = document.getElementById("metricRoutines");
+        const s = document.getElementById("metricSatisfaction");
+        if (w && t && r && s) {
+            w.textContent = workspaces;
+            t.textContent = throughput + "k/s";
+            r.textContent = routines;
+            s.textContent = satisfaction + "%";
+        }
+    }, 2600);
+}
+
+init();
+</script>
+</body>
+</html>
+
